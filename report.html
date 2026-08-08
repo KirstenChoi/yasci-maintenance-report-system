@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+        <title>Maintenance Report</title>
+        <link rel="stylesheet" href="style.css"> <!--Style-->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+</head>
+
+<style>
+body{
+    margin: 0;
+    position: relative;
+    min-height: 100vh;
+}
+body::before{
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("Bg.jpg") center/cover no-repeat;
+    opacity: 0.4;
+    z-index: -1;
+}
+</style>
+
+    <body>
+<header>                          <!-- Report page-->
+    <div class="brand">
+        <img src="images.jpg" class="logo">
+        <h2>YASCI Maintenance</h2>       
+    </div>
+
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="report.html">Report</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+        <a href="admin.html">Admin</a>
+        <a href="index.html" class="logout">Logout</a>
+    </nav>
+</header>
+
+<section>
+    <h1>Submit Maintenance Report</h1>
+
+<form class="report-form" onsubmit="submitReport(event)">
+
+<label for="name">Name</label>
+<input 
+type="text"
+id="name"
+placeholder="Your Name"
+required>
+
+<label for="incidentDate">Date of Incident</label>
+<input 
+type="date" 
+id="incidentDate" 
+required>
+
+<label for="incidentTime">Time of Incident</label>
+<input 
+type="time" 
+id="incidentTime" 
+required>
+
+<label for="problem">Problem</label>
+<input
+type="text"
+id="problem"
+placeholder="Problem Title"
+required
+>
+
+<label for="incidentLocation">Location</label>
+<input type="text" 
+id="incidentLocation" 
+placeholder="Enter incident location" 
+required>
+
+<label>Upload Image</label>
+<input
+type="file"
+id="uploadImage"
+accept="image/*">
+<div id="cropContainer" style="display:none;">
+<img
+id="imagePreview"
+style="
+max-width:100%;
+max-height:400px;
+">
+<br>
+<button
+type="button"
+onclick="cropImage()">
+Save Image
+</button>
+</div>
+<input
+type="hidden"
+id="croppedImage">
+<br>
+
+<label for="studentInvolved">Student Involved</label>
+<input type="text" 
+id="studentInvolved" 
+placeholder="Student Involved name"
+required>
+
+<label for="incidentDescription">Description of the Incident</label>
+<textarea id="incidentDescription" 
+rows="5" 
+placeholder="Describe what happened..." 
+required>
+</textarea>
+                                    
+<select id="priority" required>             
+    <option value="">-- Select Priority --</option>
+    <option value="Emergency">Emergency-Immediate danger</option>
+    <option value="Urgent">Urgent-Needs repair today</option>
+    <option value="Normal">Normal-Repair when available</option>
+    <option value="Minor">Minor-Can be scheduled</option>
+</select>
+
+<button>
+Submit Report
+</button>
+
+</form>
+</section>
+
+
+<script>
+function lettersOnly(input) {
+    input.value = input.value.replace(/[^A-Za-z\s]/g, '');
+}
+document.getElementById("name").addEventListener("input", function () {
+    lettersOnly(this);
+});
+document.getElementById("problem").addEventListener("input", function () {
+    lettersOnly(this);
+});
+
+
+let cropper;
+function cropImage() {
+    if (!cropper) {
+        alert("Please choose an image first.");
+        return;
+    }
+    const canvas = cropper.getCroppedCanvas({
+        width: 1000,
+        height: 1000
+    });
+    document.getElementById("croppedImage").value =
+        canvas.toDataURL("image/jpeg");
+    alert("Image cropped successfully!");
+}
+
+document.getElementById("uploadImage").addEventListener("change", function (e) {
+
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (event) {
+        const image = document.getElementById("imagePreview");
+        image.src = event.target.result;
+        document.getElementById("cropContainer").style.display = "block";
+        if (cropper) {
+            cropper.destroy();
+        }
+        cropper = new Cropper(image, {
+            aspectRatio: NaN,
+            viewMode: 1,
+            autoCropArea: 1,
+            movable: true,
+            zoomable: true,
+            rotatable: false,
+            scalable: false
+        });
+    };
+    reader.readAsDataURL(file);
+});
+
+function submitReport(event){
+    event.preventDefault();
+
+    let report = {
+        name: document.getElementById("name").value,
+        incidentDate: document.getElementById("incidentDate").value,
+        incidentTime: document.getElementById("incidentTime").value,
+        problem: document.getElementById("problem").value,
+        incidentLocation: document.getElementById("incidentLocation").value,
+        studentInvolved: document.getElementById("studentInvolved").value,
+        incidentDescription: document.getElementById("incidentDescription").value,
+        priority: document.getElementById("priority").value,
+        image: document.getElementById("croppedImage").value,
+        status: "Pending"
+    };
+
+    let reports = JSON.parse(localStorage.getItem("reports")) || [];
+    reports.push(report);
+    localStorage.setItem("reports", JSON.stringify(reports));
+
+    alert("Report submitted successfully!");
+
+    document.querySelector(".report-form").reset();
+    document.getElementById("cropContainer").style.display = "none";
+    document.getElementById("uploadImage").value = "";
+    if(cropper){
+        cropper.destroy();
+        cropper = null;
+    }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+</body>
+</html>

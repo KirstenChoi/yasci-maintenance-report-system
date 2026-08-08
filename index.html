@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YASCI Login</title>
+    <link rel="stylesheet" href="style.css"> <!--style-->
+</head>
+
+<style>
+body{
+    margin: 0;
+    position: relative;
+    min-height: 100vh;
+}
+
+body::before{
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("Bg.jpg") center/cover no-repeat;
+    opacity: 0.4;
+    z-index: -1;
+}
+</style>
+
+<body class="login-page">  <!--login page-->
+
+<div class="login-container">
+
+    <img src="images.jpg" class="login-logo">
+    <h2>YASCI Maintenance</h2>
+    <p>School Maintenance Report System</p>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">LOGIN</button>
+    <br><br>
+
+    <p>
+        <a href="#">Forgot Password?</a>
+    </p>
+
+</div>
+
+
+<script>
+
+function login(){
+
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    if(username === "admin" && password === "12345"){  <!--User and password-->
+        window.location.href = "home.html";
+    }
+    else{
+        alert("Incorrect Username or Password");
+    }
+
+}
+
+</script>
+
+</body>
+</html>
